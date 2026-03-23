@@ -1,0 +1,452 @@
+{
+  "id": "scene_1",
+  "next": null,
+
+  "world": {
+    "skyColor": "#4fc3f7",
+    "fogColor": "#87ceeb",
+    "groundColor": "#66bb6a",
+    "sunPosition": [22, 20, -35],
+    "sunRays": true,
+    "ambientIntensity": 1.1,
+    "sunIntensity": 2.6
+  },
+
+  "objects": [
+    {
+      "type": "path",
+      "width": 3.6,
+      "color": "#d4a96a",
+      "edgeColor": "#c8965a",
+      "length": 100
+    },
+
+    {
+      "id": "tree_left_1",
+      "type": "tree",
+      "position": [-5, 0, 8],
+      "scale": 1.2
+    },
+    {
+      "id": "tree_left_2",
+      "type": "tree",
+      "position": [-7, 0, 0],
+      "scale": 0.9
+    },
+    {
+      "id": "tree_right_1",
+      "type": "tree",
+      "position": [6, 0, 5],
+      "scale": 1.0
+    },
+    {
+      "id": "tree_right_2",
+      "type": "tree",
+      "position": [8, 0, -5],
+      "scale": 1.4
+    },
+    {
+      "id": "tree_far_1",
+      "type": "tree",
+      "position": [-10, 0, -18],
+      "scale": 1.6
+    },
+    {
+      "id": "tree_far_2",
+      "type": "tree",
+      "position": [12, 0, -22],
+      "scale": 1.1
+    },
+
+    {
+      "id": "cloud_1",
+      "type": "cloud",
+      "position": [-12, 14, -25],
+      "scale": 0.9,
+      "driftSpeed": 0.008
+    },
+    {
+      "id": "cloud_2",
+      "type": "cloud",
+      "position": [8, 16, -30],
+      "scale": 1.1,
+      "driftSpeed": 0.006
+    },
+    {
+      "id": "cloud_3",
+      "type": "cloud",
+      "position": [-5, 13, -15],
+      "scale": 0.7,
+      "driftSpeed": 0.01
+    },
+
+    {
+      "id": "flower_1",
+      "type": "flower",
+      "position": [3, 0, 6],
+      "color": "#ff4081"
+    },
+    {
+      "id": "flower_2",
+      "type": "flower",
+      "position": [-3, 0, 3],
+      "color": "#ffeb3b"
+    },
+    {
+      "id": "flower_3",
+      "type": "flower",
+      "position": [4, 0, -2],
+      "color": "#ce93d8"
+    },
+    {
+      "id": "flower_4",
+      "type": "flower",
+      "position": [-4, 0, -6],
+      "color": "#40c4ff"
+    },
+    {
+      "id": "flower_5",
+      "type": "flower",
+      "position": [2, 0, -8],
+      "color": "#ff6e40"
+    },
+
+    {
+      "id": "stream_water",
+      "type": "water",
+      "position": [0, 0.06, -14],
+      "size": [80, 6.5],
+      "color": "#29b6f6"
+    },
+
+    {
+      "id": "rock_left",
+      "type": "sphere",
+      "position": [-3, 0.4, -12],
+      "radius": 0.6,
+      "color": "#90a4ae"
+    },
+    {
+      "id": "rock_right",
+      "type": "sphere",
+      "position": [3.5, 0.3, -15],
+      "radius": 0.45,
+      "color": "#78909c"
+    },
+
+    {
+      "id": "bush_left",
+      "type": "sphere",
+      "position": [-2.5, 0.35, -10],
+      "radius": 0.5,
+      "color": "#388e3c"
+    },
+    {
+      "id": "bush_right",
+      "type": "sphere",
+      "position": [2.8, 0.3, -11],
+      "radius": 0.45,
+      "color": "#2e7d32"
+    },
+
+    {
+      "id": "house_far",
+      "type": "house",
+      "position": [14, 0, -28],
+      "wallColor": "#ffccbc",
+      "roofColor": "#ef5350",
+      "scale": 0.8
+    }
+  ],
+
+  "characterStart": [0, 0, 13],
+
+  "obstacle": {
+    "position": [0, 0, -10],
+    "question": "Oh no, a stream! How do we cross?",
+    "choices": [
+      {
+        "id": "bridge",
+        "emoji": "🌉",
+        "label": "Build a\nBridge!",
+        "cardGradient": ["#fff8e1", "#ffe082"],
+        "cardBorder": "#ffd54f",
+        "cinematic": "bridge_cinematic"
+      },
+      {
+        "id": "boat",
+        "emoji": "⛵",
+        "label": "Ride a\nBoat!",
+        "cardGradient": ["#e3f2fd", "#90caf9"],
+        "cardBorder": "#64b5f6",
+        "cinematic": "boat_cinematic"
+      }
+    ]
+  },
+
+  "cinematics": {
+    "bridge_cinematic": [
+      {
+        "story": "🪵 Let's gather some logs!",
+        "duration": 2.5,
+        "spawn": [
+          {
+            "id": "log1",
+            "type": "cylinder",
+            "from": [-8, 0.5, -8],
+            "to": [-1.2, 0.3, -13],
+            "color": "#8d5524",
+            "size": [0.15, 0.15, 2.5]
+          },
+          {
+            "id": "log2",
+            "type": "cylinder",
+            "from": [9, 0.5, -9],
+            "to": [1.2, 0.3, -13],
+            "color": "#7b4a1e",
+            "size": [0.15, 0.15, 2.5]
+          }
+        ],
+        "characterAnimation": "idle"
+      },
+      {
+        "story": "🔨 Putting in the pillars!",
+        "duration": 2.5,
+        "spawn": [
+          {
+            "id": "pillar1",
+            "type": "cylinder",
+            "from": [-1.3, -3, -12.2],
+            "to": [-1.3, 0.1, -12.2],
+            "color": "#a0714a",
+            "size": [0.18, 0.22, 1.5]
+          },
+          {
+            "id": "pillar2",
+            "type": "cylinder",
+            "from": [1.3, -3, -12.2],
+            "to": [1.3, 0.1, -12.2],
+            "color": "#a0714a",
+            "size": [0.18, 0.22, 1.5]
+          },
+          {
+            "id": "pillar3",
+            "type": "cylinder",
+            "from": [-1.3, -3, -15.2],
+            "to": [-1.3, 0.1, -15.2],
+            "color": "#a0714a",
+            "size": [0.18, 0.22, 1.5]
+          },
+          {
+            "id": "pillar4",
+            "type": "cylinder",
+            "from": [1.3, -3, -15.2],
+            "to": [1.3, 0.1, -15.2],
+            "color": "#a0714a",
+            "size": [0.18, 0.22, 1.5]
+          }
+        ],
+        "characterAnimation": "idle"
+      },
+      {
+        "story": "🛤️ Laying the wooden planks!",
+        "duration": 4.0,
+        "spawnSequential": true,
+        "spawn": [
+          {
+            "id": "plank1",
+            "type": "box",
+            "from": [-5, 3, -11.5],
+            "to": [0, 0.65, -11.5],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank2",
+            "type": "box",
+            "from": [5, 3, -11.8],
+            "to": [0, 0.65, -11.8],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank3",
+            "type": "box",
+            "from": [-5, 3, -12.1],
+            "to": [0, 0.65, -12.1],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank4",
+            "type": "box",
+            "from": [5, 3, -12.4],
+            "to": [0, 0.65, -12.4],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank5",
+            "type": "box",
+            "from": [-5, 3, -12.7],
+            "to": [0, 0.65, -12.7],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank6",
+            "type": "box",
+            "from": [5, 3, -13.0],
+            "to": [0, 0.65, -13.0],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank7",
+            "type": "box",
+            "from": [-5, 3, -13.3],
+            "to": [0, 0.65, -13.3],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank8",
+            "type": "box",
+            "from": [5, 3, -13.6],
+            "to": [0, 0.65, -13.6],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank9",
+            "type": "box",
+            "from": [-5, 3, -13.9],
+            "to": [0, 0.65, -13.9],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank10",
+            "type": "box",
+            "from": [5, 3, -14.2],
+            "to": [0, 0.65, -14.2],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank11",
+            "type": "box",
+            "from": [-5, 3, -14.5],
+            "to": [0, 0.65, -14.5],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank12",
+            "type": "box",
+            "from": [5, 3, -14.8],
+            "to": [0, 0.65, -14.8],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank13",
+            "type": "box",
+            "from": [-5, 3, -15.1],
+            "to": [0, 0.65, -15.1],
+            "color": "#c8915a",
+            "size": [2.2, 0.08, 0.28]
+          },
+          {
+            "id": "plank14",
+            "type": "box",
+            "from": [5, 3, -15.4],
+            "to": [0, 0.65, -15.4],
+            "color": "#d4a06a",
+            "size": [2.2, 0.08, 0.28]
+          }
+        ],
+        "characterAnimation": "idle"
+      },
+      {
+        "story": "🏗️ Adding the handrails!",
+        "duration": 2.0,
+        "spawn": [
+          {
+            "id": "rail_left",
+            "type": "box",
+            "from": [-1.2, -2, -13.5],
+            "to": [-1.2, 1.1, -13.5],
+            "color": "#6d4c41",
+            "size": [0.06, 0.5, 4.5]
+          },
+          {
+            "id": "rail_right",
+            "type": "box",
+            "from": [1.2, -2, -13.5],
+            "to": [1.2, 1.1, -13.5],
+            "color": "#6d4c41",
+            "size": [0.06, 0.5, 4.5]
+          }
+        ],
+        "characterAnimation": "idle"
+      },
+      {
+        "story": "🎉 The bridge is ready!",
+        "duration": 2.0,
+        "celebrate": true,
+        "characterAnimation": "celebrate"
+      },
+      {
+        "story": "🚶 Walking across the bridge!",
+        "duration": 3.5,
+        "moveCharacterTo": [0, 0, -20],
+        "characterAnimation": "walk"
+      }
+    ],
+
+    "boat_cinematic": [
+      {
+        "story": "⛵ Look! A friendly boat is coming!",
+        "duration": 3.0,
+        "spawnAndMove": {
+          "id": "boat",
+          "type": "prefab",
+          "prefab": "boat",
+          "from": [15, 0.15, -14],
+          "to": [0, 0.15, -14]
+        },
+        "characterAnimation": "idle"
+      },
+      {
+        "story": "🥳 Hop on the boat!",
+        "duration": 1.5,
+        "celebrate": true,
+        "characterAnimation": "celebrate"
+      },
+      {
+        "story": "🌊 Sailing across the stream!",
+        "duration": 3.5,
+        "hideCharacter": true,
+        "moveObject": {
+          "id": "boat",
+          "to": [-15, 0.15, -14]
+        },
+        "characterAnimation": "sit"
+      },
+      {
+        "story": "🎉 We made it across!",
+        "duration": 2.0,
+        "showCharacterAt": [0, 0, -20],
+        "celebrate": true,
+        "characterAnimation": "celebrate"
+      }
+    ]
+  },
+
+  "sceneEnd": {
+    "walkTo": [0, 0, -30],
+    "story": "🏡 What is that ahead? Let's explore!",
+    "transitionDelay": 2.5
+  }
+}
