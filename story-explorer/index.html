@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story Explorer</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #58a6ff;
+  --sidebar-w: 320px;
+  --transition: 0.3s ease;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition);
+  z-index: 100;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.scene-counter {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.scene-counter span { color: var(--accent); font-weight: 600; }
+
+.search-box {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.search-box:focus { border-color: var(--accent); }
+.search-box::placeholder { color: var(--text-muted); }
+
+.sidebar-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+/* Region groups */
+.region-group { margin-bottom: 2px; }
+
+.region-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  user-select: none;
+  transition: color var(--transition);
+}
+
+.region-header:hover { color: var(--text); }
+
+.region-header .arrow {
+  font-size: 0.6rem;
+  transition: transform var(--transition);
+}
+
+.region-header.collapsed .arrow { transform: rotate(-90deg); }
+
+.region-scenes { overflow: hidden; }
+.region-header.collapsed + .region-scenes { display: none; }
+
+.scene-item {
+  padding: 8px 16px 8px 28px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: all var(--transition);
+  border-left: 2px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-item:hover {
+  color: var(--text);
+  background: var(--surface2);
+}
+
+.scene-item.active {
+  color: var(--text);
+  border-left-color: var(--accent);
+  background: var(--surface2);
+}
+
+.scene-item.explored::after {
+  content: ' \u2713';
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+
+/* Mobile toggle */
+.menu-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main content */
+.main {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.scene-bg {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  transition: all 0.8s ease;
+  opacity: 0.15;
+}
+
+/* Welcome */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 40px;
+  opacity: 1;
+  transition: opacity var(--transition);
+}
+
+.welcome h2 { font-size: 2rem; margin-bottom: 8px; }
+.welcome p { color: var(--text-muted); max-width: 400px; line-height: 1.6; }
+
+/* Scene view */
+.scene-view {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scene-header { margin-bottom: 32px; text-align: center; }
+.scene-region-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.scene-header h2 { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+.scene-header .subtitle { color: var(--text-muted); font-size: 1rem; font-style: italic; }
+
+.atmosphere-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+/* Sections */
+.section {
+  margin-bottom: 28px;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Narrative */
+.narrative p {
+  line-height: 1.75;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.narrative p:last-child { margin-bottom: 0; }
+
+.typewriter { overflow: hidden; }
+
+/* Characters */
+.character-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.character-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.character-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.character-card .emoji { font-size: 2rem; margin-bottom: 8px; }
+.character-card .name { font-weight: 600; font-size: 0.95rem; }
+.character-card .role {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.character-card .desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+.character-dialogue {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: none;
+  animation: fadeInUp 0.3s ease;
+}
+
+.character-dialogue.show { display: block; }
+
+.dialogue-line {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text);
+  padding: 4px 0;
+  line-height: 1.4;
+}
+
+.dialogue-line::before { content: '\201C'; color: var(--accent); }
+.dialogue-line::after { content: '\201D'; color: var(--accent); }
+
+/* Items */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+.item-card:hover { transform: translateY(-2px); }
+
+.item-card .emoji { font-size: 1.5rem; margin-bottom: 6px; }
+.item-card .name { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+.item-card .desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+.item-card .rarity-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.rarity-common { background: #484f58; color: #8b949e; }
+.rarity-uncommon { background: #1a4b2e; color: #3fb950; }
+.rarity-rare { background: #2a1b4e; color: #a371f7; }
+.rarity-legendary {
+  background: #3d2e00;
+  color: #f0c000;
+  animation: legendaryPulse 2s ease-in-out infinite;
+}
+
+@keyframes legendaryPulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(240, 192, 0, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(240, 192, 0, 0.6); }
+}
+
+.item-card.legendary-glow {
+  border-color: rgba(240, 192, 0, 0.4);
+  animation: legendaryBorder 2s ease-in-out infinite;
+}
+
+@keyframes legendaryBorder {
+  0%, 100% { border-color: rgba(240, 192, 0, 0.2); }
+  50% { border-color: rgba(240, 192, 0, 0.6); }
+}
+
+.item-card.rare-glow { border-color: rgba(163, 113, 247, 0.4); }
+
+/* Choices */
+.choices-list { display: flex; flex-direction: column; gap: 10px; }
+
+.choice-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition);
+  line-height: 1.4;
+}
+
+.choice-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface2);
+  transform: translateX(4px);
+}
+
+.choice-btn.chosen {
+  border-color: var(--accent);
+  cursor: default;
+}
+
+.choice-outcome {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  animation: fadeInUp 0.4s ease;
+}
+
+.mood-positive { border-left: 3px solid #3fb950; }
+.mood-negative { border-left: 3px solid #f85149; }
+.mood-neutral { border-left: 3px solid #8b949e; }
+.mood-mysterious { border-left: 3px solid #a371f7; }
+
+/* Ambient sounds */
+.ambient-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ambient-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  animation: float 3s ease-in-out infinite;
+}
+
+.ambient-tag:nth-child(2) { animation-delay: 1s; }
+.ambient-tag:nth-child(3) { animation-delay: 2s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Lore */
+.lore-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  transition: color var(--transition);
+}
+
+.lore-toggle:hover { color: var(--text); }
+.lore-toggle .arrow { font-size: 0.6rem; transition: transform var(--transition); }
+.lore-toggle.collapsed .arrow { transform: rotate(-90deg); }
+
+.lore-content {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.lore-content.hidden { display: none; }
+
+/* Loading */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--text-muted);
+}
+
+.loading::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-left: 10px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Error */
+.error-msg {
+  text-align: center;
+  padding: 40px;
+  color: #f85149;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open { transform: translateX(0); }
+
+  .menu-toggle { display: flex; }
+
+  .main { width: 100%; }
+
+  .scene-bg { left: 0; }
+
+  .scene-view { padding: 60px 16px 80px; }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 50;
+    display: none;
+  }
+
+  .overlay.show { display: block; }
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle">&#9776;</button>
+<div class="overlay" id="overlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>Story Explorer</h1>
+    <div class="scene-counter"><span id="exploredCount">0</span> of 50 explored</div>
+    <input type="text" class="search-box" id="searchBox" placeholder="Search scenes...">
+  </div>
+  <div class="sidebar-list" id="sidebarList"></div>
+</aside>
+
+<main class="main" id="main">
+  <div class="scene-bg" id="sceneBg"></div>
+  <div class="welcome" id="welcome">
+    <h2>Welcome, Explorer</h2>
+    <p>Choose a scene from the sidebar to begin your journey across ten mystical regions.</p>
+  </div>
+  <div id="sceneContainer"></div>
+</main>
+
+<script>
+(function() {
+  const SCENES_PATH = 'scenes/';
+  let manifest = [];
+  let explored = new Set(JSON.parse(localStorage.getItem('explored') || '[]'));
+  let currentScene = null;
+
+  const $ = id => document.getElementById(id);
+  const sidebarList = $('sidebarList');
+  const searchBox = $('searchBox');
+  const sceneContainer = $('sceneContainer');
+  const welcome = $('welcome');
+  const sceneBg = $('sceneBg');
+  const sidebar = $('sidebar');
+  const overlay = $('overlay');
+  const menuToggle = $('menuToggle');
+
+  function updateExploredCount() {
+    $('exploredCount').textContent = explored.size;
+  }
+
+  function saveExplored() {
+    localStorage.setItem('explored', JSON.stringify([...explored]));
+    updateExploredCount();
+  }
+
+  // Build sidebar
+  function buildSidebar(filter = '') {
+    const regions = {};
+    manifest.forEach(s => {
+      if (!regions[s.region]) regions[s.region] = [];
+      regions[s.region].push(s);
+    });
+
+    sidebarList.innerHTML = '';
+    const lowerFilter = filter.toLowerCase();
+
+    for (const [region, scenes] of Object.entries(regions)) {
+      const filtered = scenes.filter(s =>
+        s.title.toLowerCase().includes(lowerFilter) ||
+        s.id.toLowerCase().includes(lowerFilter) ||
+        region.toLowerCase().includes(lowerFilter)
+      );
+      if (filtered.length === 0) continue;
+
+      const group = document.createElement('div');
+      group.className = 'region-group';
+
+      const header = document.createElement('div');
+      header.className = 'region-header';
+      header.innerHTML = `<span class="arrow">\u25BC</span> ${region} (${filtered.length})`;
+      header.addEventListener('click', () => {
+        header.classList.toggle('collapsed');
+      });
+
+      const list = document.createElement('div');
+      list.className = 'region-scenes';
+
+      filtered.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'scene-item' + (explored.has(s.id) ? ' explored' : '') + (currentScene === s.id ? ' active' : '');
+        item.textContent = s.title;
+        item.addEventListener('click', () => loadScene(s));
+        list.appendChild(item);
+      });
+
+      group.appendChild(header);
+      group.appendChild(list);
+      sidebarList.appendChild(group);
+    }
+  }
+
+  searchBox.addEventListener('input', e => buildSidebar(e.target.value));
+
+  // Load scene
+  async function loadScene(sceneMeta) {
+    sceneContainer.innerHTML = '<div class="loading">Loading scene</div>';
+    welcome.style.display = 'none';
+    currentScene = sceneMeta.id;
+    buildSidebar(searchBox.value);
+
+    // Close sidebar on mobile
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+
+    try {
+      const resp = await fetch(SCENES_PATH + sceneMeta.file);
+      if (!resp.ok) throw new Error('Scene not found');
+      const scene = await resp.json();
+
+      explored.add(scene.id);
+      saveExplored();
+      buildSidebar(searchBox.value);
+
+      renderScene(scene);
+    } catch (e) {
+      sceneContainer.innerHTML = `<div class="error-msg">Could not load scene: ${sceneMeta.file}<br><small>${e.message}</small></div>`;
+    }
+  }
+
+  function renderScene(scene) {
+    const t = scene.theme || {};
+    document.documentElement.style.setProperty('--accent', t.accent || '#58a6ff');
+
+    if (scene.backgroundArt) {
+      sceneBg.style.background = scene.backgroundArt;
+    } else {
+      sceneBg.style.background = `linear-gradient(135deg, ${t.primary || '#1a1a2e'}, ${t.secondary || '#16213e'})`;
+    }
+
+    let html = `<div class="scene-view">`;
+
+    // Header
+    html += `<div class="scene-header">
+      <span class="scene-region-tag" style="background:${t.accent || '#58a6ff'};color:${t.background || '#0d1117'}">${scene.region}</span>
+      <h2>${scene.title}</h2>
+      <p class="subtitle">${scene.subtitle || ''}</p>
+      <span class="atmosphere-badge">${scene.atmosphere || ''}</span>
+    </div>`;
+
+    // Narrative
+    if (scene.narrative) {
+      html += `<div class="section narrative">
+        <div class="section-title">Narrative</div>
+        <p class="typewriter-text">${scene.narrative.opening || ''}</p>
+        <p class="typewriter-text">${scene.narrative.body || ''}</p>
+        <p class="typewriter-text">${scene.narrative.discovery || ''}</p>
+      </div>`;
+    }
+
+    // Characters
+    if (scene.characters && scene.characters.length) {
+      html += `<div class="section"><div class="section-title">Characters</div><div class="character-cards">`;
+      scene.characters.forEach((c, i) => {
+        html += `<div class="character-card" data-char="${i}">
+          <div class="emoji">${c.emoji || ''}</div>
+          <div class="name">${c.name}</div>
+          <div class="role">${c.role}</div>
+          <div class="desc">${c.description}</div>
+          <div class="character-dialogue" id="dialogue-${i}">
+            ${(c.dialogue || []).map(d => `<div class="dialogue-line">${d}</div>`).join('')}
+          </div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    }
+
+    // Items
+    if (scene.items && scene.items.length) {
+      html += `<div class="section"><div class="section-title">Items</div><div class="item-grid">`;
+      scene.items.forEach(item => {
+        const rc = item.rarity || 'common';
+        const glow = rc === 'legendary' ? ' legendary-glow' : rc === 'rare' ? ' rare-glow' : '';
+        html += `<div class="item-card${glow}">
+          <span class="rarity-tag rarity-${rc}">${rc}</span>
+          <div class="emoji">${item.emoji || ''}</div>
+          <div class="name">${item.name}</div>
+          <div class="desc">${item.description}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    }
+
+    // Choices
+    if (scene.choices && scene.choices.length) {
+      html += `<div class="section"><div class="section-title">Choices</div><div class="choices-list">`;
+      scene.choices.forEach((ch, i) => {
+        html += `<button class="choice-btn" data-choice="${i}" data-outcome="${escapeAttr(ch.outcome || '')}" data-mood="${ch.mood || 'neutral'}">${ch.text}</button>`;
+      });
+      html += `</div></div>`;
+    }
+
+    // Ambient sounds
+    if (scene.ambientSounds && scene.ambientSounds.length) {
+      html += `<div class="section"><div class="section-title">Ambient Sounds</div><div class="ambient-tags">`;
+      scene.ambientSounds.forEach(s => {
+        html += `<span class="ambient-tag">${s}</span>`;
+      });
+      html += `</div></div>`;
+    }
+
+    // Lore
+    if (scene.lore) {
+      html += `<div class="section">
+        <div class="lore-toggle" id="loreToggle"><span class="arrow">\u25BC</span> World Lore</div>
+        <div class="lore-content" id="loreContent">${scene.lore}</div>
+      </div>`;
+    }
+
+    html += `</div>`;
+    sceneContainer.innerHTML = html;
+
+    // Typewriter effect
+    document.querySelectorAll('.typewriter-text').forEach((el, i) => {
+      const text = el.textContent;
+      el.textContent = '';
+      el.style.visibility = 'visible';
+      typewrite(el, text, i * 600);
+    });
+
+    // Character dialogue toggle
+    document.querySelectorAll('.character-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const idx = card.dataset.char;
+        const dlg = document.getElementById('dialogue-' + idx);
+        if (dlg) dlg.classList.toggle('show');
+      });
+    });
+
+    // Choice buttons
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('chosen')) return;
+        btn.classList.add('chosen');
+        const outcome = document.createElement('div');
+        outcome.className = 'choice-outcome mood-' + btn.dataset.mood;
+        outcome.textContent = btn.dataset.outcome;
+        btn.appendChild(outcome);
+      });
+    });
+
+    // Lore toggle
+    const loreToggle = document.getElementById('loreToggle');
+    const loreContent = document.getElementById('loreContent');
+    if (loreToggle && loreContent) {
+      loreToggle.addEventListener('click', () => {
+        loreToggle.classList.toggle('collapsed');
+        loreContent.classList.toggle('hidden');
+      });
+    }
+  }
+
+  function typewrite(el, text, delay) {
+    let i = 0;
+    const speed = 12;
+    setTimeout(() => {
+      function tick() {
+        if (i < text.length) {
+          el.textContent += text.charAt(i);
+          i++;
+          setTimeout(tick, speed);
+        }
+      }
+      tick();
+    }, delay);
+  }
+
+  function escapeAttr(str) {
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Mobile sidebar
+  menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+
+  // Init
+  async function init() {
+    try {
+      const resp = await fetch(SCENES_PATH + 'manifest.json');
+      manifest = await resp.json();
+      updateExploredCount();
+      buildSidebar();
+    } catch (e) {
+      sidebarList.innerHTML = '<div style="padding:16px;color:#f85149;">Could not load manifest.json</div>';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
